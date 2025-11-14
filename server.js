@@ -11,7 +11,7 @@ app.use(express.json({ limit: '5mb' }));
 // Servir archivos subidos en /uploads
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Importar rutas
+// Importar rutasrun
 const gamesRoutes = require('./routes/games');
 const reviewsRoutes = require('./routes/reviews');
 const uploadRoutes = require('./routes/upload');

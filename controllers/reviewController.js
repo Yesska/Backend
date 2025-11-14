@@ -38,6 +38,14 @@ exports.crearReseña = async (req, res) => {
         await nuevaReseña.populate('juegoId');
         res.status(201).json(nuevaReseña);
     } catch (err) {
+        console.error('Error creando reseña:', err);
+        if (err.name === 'ValidationError') {
+            const details = Object.keys(err.errors).reduce((acc, key) => {
+                acc[key] = err.errors[key].message;
+                return acc;
+            }, {});
+            return res.status(400).json({ error: 'ValidationError', details });
+        }
         res.status(400).json({ error: err.message });
     }
 };

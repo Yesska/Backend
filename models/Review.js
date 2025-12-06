@@ -14,11 +14,11 @@ const reviewSchema = new mongoose.Schema({
     },
     textoReseña: {
         type: String,
-        required: true
+        required: false
     },
     horasJugadas: {
         type: Number,
-        required: true
+        required: false
     },
     dificultad: {
         type: String,

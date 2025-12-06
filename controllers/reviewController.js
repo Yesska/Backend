@@ -1,4 +1,6 @@
 const Review = require('../models/Review');
+const mongoose = require('mongoose');
+const Game = require('../models/Game');
 
 // GET /api/reseñas - Obtener todas tus reseñas
 exports.obtenerTodasReseñas = async (req, res) => {
@@ -23,7 +25,23 @@ exports.obtenerReseñasPorJuego = async (req, res) => {
 // POST /api/reseñas - Escribir nueva reseña
 exports.crearReseña = async (req, res) => {
     try {
-        const { juegoId, puntuacion, textoReseña, horasJugadas, dificultad, recomendaria } = req.body;
+        let { juegoId, puntuacion, textoReseña, horasJugadas, dificultad, recomendaria } = req.body;
+
+        // Normalizar juegoId en caso de que venga un objeto poblado
+        if (juegoId && typeof juegoId === 'object' && juegoId._id) {
+            juegoId = juegoId._id;
+        }
+
+        // Validar que juegoId sea un ObjectId válido
+        if (!juegoId || !mongoose.Types.ObjectId.isValid(juegoId)) {
+            return res.status(400).json({ error: 'El juegoId proporcionado no es válido.' });
+        }
+
+        // Verificar que el juego exista
+        const juegoExiste = await Game.exists({ _id: juegoId });
+        if (!juegoExiste) {
+            return res.status(404).json({ error: 'El juego asociado a la reseña no existe.' });
+        }
 
         const nuevaReseña = new Review({
             juegoId,
@@ -31,7 +49,7 @@ exports.crearReseña = async (req, res) => {
             textoReseña,
             horasJugadas,
             dificultad,
-            recomendaria
+            recomendaria,
         });
 
         await nuevaReseña.save();
@@ -53,8 +71,28 @@ exports.crearReseña = async (req, res) => {
 // PUT /api/reseñas/:id - Actualizar reseña existente
 exports.actualizarReseña = async (req, res) => {
     try {
+        // Normalizar posible juegoId poblado en updates
+        if (req.body.juegoId && typeof req.body.juegoId === 'object' && req.body.juegoId._id) {
+            req.body.juegoId = req.body.juegoId._id;
+        }
+        if (req.body.juegoId && !mongoose.Types.ObjectId.isValid(req.body.juegoId)) {
+            return res.status(400).json({ error: 'El juegoId proporcionado no es válido.' });
+        }
+
+        // Si se intenta cambiar el juego, validar existencia
+        if (req.body.juegoId) {
+            const juegoExiste = await Game.exists({ _id: req.body.juegoId });
+            if (!juegoExiste) {
+                return res.status(404).json({ error: 'El juego asociado a la reseña no existe.' });
+            }
+        }
+
         req.body.fechaActualizacion = Date.now();
-        const reseña = await Review.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true }).populate('juegoId');
+        const reseña = await Review.findByIdAndUpdate(
+            req.params.id,
+            req.body,
+            { new: true, runValidators: true }
+        ).populate('juegoId');
         if (!reseña) return res.status(404).json({ error: 'Reseña no encontrada' });
         res.json(reseña);
     } catch (err) {

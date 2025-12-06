@@ -22,6 +22,7 @@ app.get('/', (req, res) => res.json({ message: 'API GameTracker funcionando' }))
 // Usar rutas
 app.use('/api/juegos', gamesRoutes);
 app.use('/api/reseñas', reviewsRoutes);
+app.use('/api/reviews', reviewsRoutes); // alias ASCII para compatibilidad
 app.use('/api/upload', uploadRoutes);
 
 const PORT = process.env.PORT || 4000;
